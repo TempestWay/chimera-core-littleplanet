@@ -53,7 +53,7 @@ def select(name,label,values,default=0,help_text=None):
 select('filter','Filter',['Sharp','Smooth','Scale4x','CRT'])
 select('mask','CRT mask',['Grille','Shadow','Slot'])
 levels=[str(i*10)+'%' for i in range(11)]
-select('scan','Scanlines',levels,6)
+select('scan','Scanlines',levels,7)
 select('glow','Glow',levels,4)
 setting('curve','Curvature','Curve the CRT image.',True)
 select('aspect','Aspect',['4:3','16:9 blur-fill','True16:9'],2)
@@ -73,5 +73,6 @@ with ZipFile('build/littleplanet.chimeraCore','w') as archive:
         add(name, json.dumps(data, indent=2))
     add('core.wbx', Path('build/core.wbx').read_bytes())
     add('LICENSES.md', '\n\n'.join(Path(p).read_text() for p in ['upstream/LICENSE','kit/LICENSE','kit/NOTICE','upstream/third_party/ymfm/LICENSE','upstream/third_party/libchdr/LICENSE.txt','upstream/third_party/dr_libs/LICENSE','upstream/third_party/stb/LICENSE','ff/LICENSE.txt']))
+
 
 

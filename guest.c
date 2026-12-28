@@ -32,7 +32,7 @@ ECL_EXPORT int Init(void) {
     }
     cfg.filter=option("filter",0,3);
     cfg.crt_mask=option("mask",0,2);
-    cfg.crt_scanlines=option("scan",6,10);
+    cfg.crt_scanlines=option("scan",7,10);
     cfg.crt_glow=option("glow",4,10);
     cfg.crt_curvature=wbx_setting_bool("curve",1);
     cfg.screen=option("aspect",2,2);
@@ -114,3 +114,4 @@ ECL_EXPORT const char *GetMemoryDomainName(int i) { return (unsigned)i<4 ? names
 ECL_EXPORT u8 *GetMemoryDomainPtr(int i) { return (unsigned)i<4 ? regions[i] : NULL; }
 ECL_EXPORT int64_t GetMemoryDomainSize(int i) { return (unsigned)i<4 ? sizes[i] : 0; }
 ECL_EXPORT int GetMemoryDomainWritable(int i) { return (unsigned)i<4; }
+

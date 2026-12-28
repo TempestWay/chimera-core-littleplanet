@@ -1,0 +1,59 @@
+name: miniBox x86_64
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ToolAssisted-run/chimera-common-minibox
+          ref: d675069680e060c1307453bc2833b99f3006594e
+          path: kit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: carl0srmz/littleplanet
+          ref: d0a8abc485d2ca181437a00985998ace8070e2a0
+          path: upstream
+          submodules: recursive
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y meson ninja-build
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: kit/build/cpp
+          key: minibox-ubuntu24-d6750696-v1
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          meson setup kit/build/cpp kit -Dguest_cpp=true
+          ninja -C kit/build/cpp > build.log || { tail -100 build.log; exit 1; }
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: kit/build/cpp
+          key: minibox-ubuntu24-d6750696-v1
+      - uses: actions/cache/restore@v4
+        id: codec
+        with:
+          path: ff
+          key: lp-av7-musl-v1
+      - if: steps.codec.outputs.cache-hit != 'true'
+        run: bash codecs.sh
+      - uses: actions/cache/save@v4
+        if: steps.codec.outputs.cache-hit != 'true'
+        with:
+          path: ff
+          key: lp-av7-musl-v1
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: littleplanet-x86_64
+          path: build/littleplanet.chimeraCore
+          if-no-files-found: error
+

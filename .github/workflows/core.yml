@@ -23,7 +23,7 @@ jobs:
           path: upstream
           submodules: recursive
           persist-credentials: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y meson ninja-build
+      - run: sudo apt-get update -qq && sudo apt-get install -y meson ninja-build python3-pil
       - uses: actions/cache/restore@v4
         id: cache
         with:
@@ -50,10 +50,11 @@ jobs:
         with:
           path: ff
           key: lp-av7-musl-v1
-      - run: bash build.sh
+      - run: pip install Pillow==10.2.0 && bash build.sh
       - uses: actions/upload-artifact@v7
         with:
           name: littleplanet-x86_64
           path: build/littleplanet.chimeraCore
           if-no-files-found: error
+
 

@@ -43,20 +43,21 @@ jobs:
         id: codec
         with:
           path: ff
-          key: lp-av7-musl-v1
+          key: lp-av7-musl-v2
       - if: steps.codec.outputs.cache-hit != 'true'
         run: bash codecs.sh
       - uses: actions/cache/save@v4
         if: steps.codec.outputs.cache-hit != 'true'
         with:
           path: ff
-          key: lp-av7-musl-v1
+          key: lp-av7-musl-v2
       - run: pip install Pillow==10.2.0 && bash build.sh
       - uses: actions/upload-artifact@v7
         with:
           name: littleplanet-x86_64
           path: build/littleplanet.chimeraCore
           if-no-files-found: error
+
 
 
 

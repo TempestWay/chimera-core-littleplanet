@@ -23,8 +23,9 @@ exports=$(nm -g --defined-only build/guest.c.o | awk '$2=="T"{print "-Wl,-u,"$3}
 g++ "${cxx[@]}" $exports build/*.o -static -no-pie -Wl,-u,__wbxsysinfo,-u,__wbx_kit_revision,-u,ecl_seal,--gc-sections,--eh-frame-hdr,-O2,--no-relax,-z,stack-size=8388608 \
   -T "$kit/source/guest/linkscript.T" -Wl,-u,pthread_once,-u,pthread_cond_wait \
   -Wl,-u,pthread_cond_broadcast,-u,pthread_key_create \
-  "$mb/source/guest/"{cxxglue,emulibc}.c.o -Lff/lib -lavformat -lavcodec -lavutil \
+  "$mb/source/guest/"{cxxglue,emulibc}.c.o -Lff/lib -lavformat -lavcodec -lswresample -lavutil \
   -L"$sr/lib" -lstdc++ -lgcc -lgcc_eh -lc -o build/core.wbx
 python3 package.py
+
 
 

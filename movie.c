@@ -24,6 +24,7 @@ const MovieFrame *movie_frame(void) { return clock_s >= 0 && pic.w ? &pic : NULL
 static AVCodecContext *decoder(int i, enum AVCodecID id) {
     if (i < 0 || fmt->streams[i]->codecpar->codec_id != id) return NULL;
     const AVCodec *codec = avcodec_find_decoder(id);
+    if (!codec) return NULL;
     AVCodecContext *c = avcodec_alloc_context3(codec);
     if (!c || avcodec_parameters_to_context(c, fmt->streams[i]->codecpar) < 0) goto fail;
     c->thread_count = 1;
@@ -57,6 +58,7 @@ bool movie_open(const char *path) {
     pkt=av_packet_alloc();
     vf=av_frame_alloc(); af=av_frame_alloc();
     if (vc && ac && pkt && vf && af && ac->ch_layout.nb_channels==2) return true;
+    fprintf(stderr,"Little Planet: intro requires VP9 and stereo Opus. Using disc video.\n");
     movie_close();
     return false;
 }
@@ -80,6 +82,7 @@ static void decode(void) {
     AVFrame *frame = c==vc ? vf : af;
     while (avcodec_receive_frame(c,frame)==0) {
         if (c==vc) {
+            if (!video_no) fprintf(stderr,"Little Planet: video %dx%d, pixel format %d\n",frame->width,frame->height,frame->format);
             video_no++;
             if (frame->format!=AV_PIX_FMT_YUV420P) continue;
             pic.w=frame->width; pic.h=frame->height;
@@ -90,6 +93,7 @@ static void decode(void) {
             // The video decoder retains this picture until the next video packet.
             break;
         }
+        if (!written) fprintf(stderr,"Little Planet: audio %d Hz, sample format %d\n",frame->sample_rate,frame->format);
         if (frame->format!=AV_SAMPLE_FMT_FLTP || frame->ch_layout.nb_channels!=2) continue;
         for (int j=0;j<frame->nb_samples;j++,written++)
             for (int k=0;k<2;k++) {
@@ -116,4 +120,5 @@ int movie_advance(double dt,s16 *out,int max) {
     }
     return n;
 }
+
 
